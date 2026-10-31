@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account</title>
+
+    <link rel="stylesheet" href="/registerStyle.css">
+</head>
+<body>
+
+<div class="back-link">
+	<a href="/lokvanta/home">
+	    ← Back to Home
+	</a>
+</div>
+
+<div class="register-card">
+
+    <h1>Create an Account</h1>
+
+    <p class="subtitle">
+        Join LokVanta to report and track civic issues
+    </p>
+
+    <div class="role-tabs">
+
+        <button class="tab-btn active"
+                onclick="showForm('citizen',this)">
+                Citizen
+        </button>
+
+        <button class="tab-btn"
+                onclick="showForm('contractor',this)">
+                Contractor
+        </button>
+
+        <button class="tab-btn"
+                onclick="showForm('official',this)">
+                Official
+        </button>
+
+    </div>
+
+    <!-- Citizen Form -->
+
+	<form id="citizen" class="form active-form" action="/lokvanta/registerCitizen" method="post">
+		
+		<!--<div class="profile-upload">
+
+		    <img src="https://via.placeholder.com/120"
+		         id="preview"
+		         class="profile-pic">
+
+		    <label for="profileImage"
+		           class="upload-btn">
+		        Upload Photo
+		    </label>
+
+		    <input type="file"
+		           id="profileImage"
+		           accept="image/*"
+		           onchange="loadImage(event)">
+
+		</div>-->
+		
+		<p th:if="${param.error}" style="color: red;">Passwords do not match!</p>
+		
+        
+		
+		<label>Full Name</label>
+		<input type="text" name="fullName" placeholder="Enter Full Name" required>
+		
+		<label>Email</label>
+		<input type="email" name="email" placeholder="Enter Email" required>
+
+		<label for="phoneNumber">Phone Number</label>
+		<input type="tel" id="phoneNumber" maxlength="10" pattern="[0-9]{10}" name="phoneNumber" placeholder="Enter Phone Number" required/>
+		
+		<label>Address</label>
+		<input type="text" name="address" placeholder="Enter Full Address" required>
+		
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter Password" required>
+		
+		<label>Re-Enter Password</label>
+		<input type="password" name="confirmPassword" placeholder="Re-Enter Password" required>
+		
+		<div class="agree-section">
+		    <input type="checkbox" id="agree" required>
+		    <label for="agree">I agree to the Terms & Conditions and Privacy Policy</label>
+		</div>
+		
+
+        <button type="submit">Create Citizen Account</button>
+		
+		<div class="login-link">
+		    <p>
+		        Already have an account?
+		        <a href="/lokvanta/login">Login</a>
+		    </p>
+		</div>
+
+    </form>
+
+    <!-- Contractor Form -->
+
+    <form id="contractor" class="form">
+
+        <label>Contractor Name</label>
+        <input type="text" placeholder="Enter Name">
+
+		<label>Contractor Email</label>
+		<input type="text" placeholder="Enter Email">
+		
+        <label>Contractor Phone Number</label>
+        <input type="text" placeholder="Enter Phone Number">
+		
+		<label>Password</label>
+		<input type="password" placeholder="Enter Password">
+
+		<label>Re-Enter Password</label>
+		<input type="password" placeholder="Re-Enter Password">
+		<div class="agree-section">
+		    <input type="checkbox" id="agree" required>
+		    <label for="agree">I agree to the Terms & Conditions and Privacy Policy</label>
+		</div>
+
+        <button type="submit">
+            Create Contractor Account
+        </button>
+		
+		<div class="login-link">
+		    <p>
+		        Already have an account?
+		        <a href="/lokvanta/login">Login</a>
+		    </p>
+		</div>
+
+    </form>
+
+    <!-- Official Form -->
+
+    <form id="official" class="form">
+
+        <label>Official Name</label>
+        <input type="text" placeholder="Enter Name">
+
+        <label>Department</label>
+        <input type="text" placeholder="Department Name">
+
+        <label>Employee ID</label>
+        <input type="text" placeholder="Employee ID">
+
+        <label>Password</label>
+        <input type="password" placeholder="Enter Password">
+		
+		<label>Re-Enter Password</label>
+		<input type="password" placeholder="Re-Enter Password">
+		
+		<div class="agree-section">
+		    <input type="checkbox" id="agree" required>
+		    <label for="agree">I agree to the Terms & Conditions and Privacy Policy</label>
+		</div>
+
+        <button type="submit">
+            Create Official Account
+        </button>
+		
+		<div class="login-link">
+		    <p>
+		        Already have an account?
+		        <a href="/lokvanta/login">Login</a>
+		    </p>
+		</div>
+
+    </form>
+
+</div>
+
+<script>
+
+function showForm(role,button){
+
+    const forms=document.querySelectorAll(".form");
+
+    forms.forEach(form=>{
+        form.classList.remove("active-form");
+    });
+
+    document.getElementById(role)
+            .classList.add("active-form");
+
+    const tabs=document.querySelectorAll(".tab-btn");
+
+    tabs.forEach(tab=>{
+        tab.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+</script>
+
+<script>
+document.getElementById("citizen").addEventListener("submit", function(event) {
+
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
+
+    if (password !== confirmPassword) {
+        event.preventDefault();
+        alert("Passwords do not match!");
+    }
+});
+</script>
+
+
+
+</body>
+</html>

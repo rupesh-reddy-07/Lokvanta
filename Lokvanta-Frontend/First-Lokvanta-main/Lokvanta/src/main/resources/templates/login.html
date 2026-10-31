@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+
+    <link rel="stylesheet" href="/loginStyle.css">
+</head>
+<body>
+
+<div class="card">
+
+    <a href="/lokvanta/home" class="back-link">
+        ← Back to Home
+    </a>
+
+    <h1>Login</h1>
+
+    <p class="subtitle">
+        Sign in to access your account
+    </p>
+
+    <div class="tabs">
+
+        <button class="tab active"
+        onclick="showForm('citizen',this)">
+        Citizen
+        </button>
+
+        <button class="tab"
+        onclick="showForm('contractor',this)">
+        Contractor
+        </button>
+
+        <button class="tab"
+        onclick="showForm('official',this)">
+        Official
+        </button>
+
+    </div>
+
+    <!-- Citizen -->
+
+    <form id="citizen" class="form active-form">
+
+        <label>Email</label>
+        <input type="email"
+        placeholder="Enter Email">
+
+        <label>Password</label>
+        <input type="password"
+        placeholder="Enter Password">
+		
+		
+
+        <button type="submit">
+            Login as Citizen
+        </button>
+		<div class="register-link">
+		    <p>
+		        Don't have an account?
+		        <a href="/lokvanta/register">Register</a>
+		    </p>
+		</div>
+
+    </form>
+
+    <!-- Contractor -->
+
+    <form id="contractor" class="form">
+
+        <label>Contractor ID</label>
+        <input type="text"
+        placeholder="Enter Contractor ID">
+
+        <label>Password</label>
+        <input type="password"
+        placeholder="Enter Password">
+		
+		
+        <button type="submit">
+            Login as Contractor
+        </button>
+		<div class="register-link">
+		    <p>
+		        Don't have an account?
+		        <a href="/lokvanta/register">Register</a>
+		    </p>
+		</div>
+
+    </form>
+
+    <!-- Official -->
+
+    <form id="official" class="form">
+
+        <label>Official Email</label>
+        <input type="email"
+        placeholder="Enter Official Email">
+
+        <label>Employee ID</label>
+        <input type="text"
+        placeholder="Enter Employee ID">
+
+        <label>Password</label>
+        <input type="password"
+        placeholder="Enter Password">
+
+        <button type="submit">
+            Login as Official
+        </button>
+		
+		
+		<div class="register-link">
+		    <p>
+		        Don't have an account?
+		        <a href="/lokvanta/register">Register</a>
+		    </p>
+		</div>
+
+    </form>
+
+</div>
+
+<script>
+
+function showForm(role, button){
+
+    let forms =
+    document.querySelectorAll(".form");
+
+    forms.forEach(form=>{
+        form.classList.remove("active-form");
+    });
+
+    document.getElementById(role)
+    .classList.add("active-form");
+
+    let tabs =
+    document.querySelectorAll(".tab");
+
+    tabs.forEach(tab=>{
+        tab.classList.remove("active");
+    });
+
+    button.classList.add("active");
+}
+
+</script>
+
+</body>
+</html>
