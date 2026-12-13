@@ -2,6 +2,10 @@
 
 LokVanta is a civic issue reporting platform that connects citizens, officials, and contractors. A citizen can report a pothole or another local issue, attach evidence, and follow the complaint through contractor assignment, work completion, and official verification.
 
+## Live Demo
+
+[Open LokVanta](https://lokvanta-production.up.railway.app/lokvanta/home)
+
 ## Features
 
 | Role | What you can do |
