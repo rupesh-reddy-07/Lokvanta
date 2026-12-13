@@ -1,0 +1,266 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI, Arial, sans-serif;
+}
+
+/* 
+   PAGE BACKGROUND
+   Colors follow the existing Lokvanta website:
+   pale blue, light mint, and blue accents.
+ */
+body {
+    background: #f4fbf8;
+    overflow: hidden; /* Stop the entire browser page from scrolling */
+}
+
+/* Main layout fills the browser height */
+.container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Fixed sidebar: it stays visible while the form scrolls */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #add8e6;
+    color: #123047;
+    overflow-y: auto;
+}
+
+/* Sidebar navigation */
+.menu {
+    list-style: none;
+    padding-top: 20px;
+}
+
+.menu li {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.menu li a {
+    display: block;
+    color: #123047;
+    text-decoration: none;
+    padding: 18px 20px;
+}
+
+/* Hover and currently selected menu item */
+.menu li:hover {
+    background: #c5e8f2;
+}
+
+.menu li.active {
+    background: #3b82f6;
+}
+
+.menu li.active a {
+    color: white;
+}
+
+/* Only this main content area scrolls on desktop */
+.main-content {
+    flex: 1;
+    height: 100vh;
+    margin-left: 250px; /* Leave room for the fixed sidebar */
+    padding: 30px;
+    overflow-y: auto;
+}
+
+.page-card{
+    background:white;
+    padding:35px;
+    border-radius:12px;
+    box-shadow:0px 0px 15px rgba(0,0,0,0.08);
+}
+
+.page-card h1{
+    color:#222;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    color:#666;
+    margin-bottom:30px;
+}
+
+/* Sections */
+.section{
+    margin-bottom:40px;
+    border-top:1px solid #e0e0e0;
+    padding-top:30px;
+}
+
+.section h2{
+    margin-bottom:25px;
+    color:#222;
+}
+
+.address-text{
+    color:#666;
+    margin-bottom:20px;
+}
+
+/* Form Inputs */
+label{
+    display:block;
+    margin-top:18px;
+    margin-bottom:8px;
+    font-weight:600;
+    color:#555;
+}
+
+input,
+select,
+textarea{
+    width:100%;
+    padding:15px;
+    border:1px solid #d5d5d5;
+    border-radius:30px;
+    font-size:16px;
+    outline:none;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    border-color:#3b82f6;
+}
+
+textarea{
+    border-radius:12px;
+    resize:none;
+}
+
+.hint,
+.note{
+    margin-top:8px;
+    color:#6b7280;
+}
+
+/* Row */
+.row{
+    display:flex;
+    gap:20px;
+}
+
+.col{
+    flex:1;
+}
+
+/* Priority Radio Buttons */
+.radio-group{
+    margin-top:15px;
+}
+
+.radio-item{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:15px;
+    font-size:18px;
+}
+
+.radio-item input{
+    width:20px;
+    height:20px;
+}
+
+/* Upload Section */
+.upload-box{
+    border:1px solid #ddd;
+    border-radius:15px;
+    padding:40px;
+    text-align:center;
+    background:#fafafa;
+    margin-top:10px;
+}
+
+.upload-icon{
+    font-size:45px;
+    margin-bottom:15px;
+}
+
+.upload-box h3{
+    margin-bottom:10px;
+}
+
+.upload-box p{
+    color:#666;
+    margin-bottom:20px;
+}
+
+.upload-box input[type="file"]{
+    border:none;
+    cursor:pointer;
+}
+
+/* Submit Button */
+.submit-btn{
+    width:100%;
+    background:#3b82f6;
+    color:white;
+    border:none;
+    padding:16px;
+    border-radius:8px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.submit-btn:hover{
+    background:#2563eb;
+}
+
+/* 
+   RESPONSIVE DESIGN
+   On smaller screens, the sidebar moves above the form
+   and the page uses normal scrolling.
+ */
+@media (max-width: 768px) {
+
+    body {
+        overflow: auto;
+    }
+
+    .container {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+        overflow-y: visible;
+    }
+
+    .main-content {
+        margin-left: 0;
+        height: auto;
+        overflow: visible;
+        padding: 20px;
+    }
+
+    /* Stack address fields on narrow screens */
+    .row {
+        flex-direction: column;
+    }
+
+    .page-card {
+        padding: 20px;
+    }
+
+    .page-card h1 {
+        font-size: 28px;
+    }
+}

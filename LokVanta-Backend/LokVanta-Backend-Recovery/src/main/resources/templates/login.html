@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login - LokVanta</title>
+
+    <link rel="stylesheet" href="/loginStyle.css">
+</head>
+
+<body>
+
+<div class="card">
+
+    <!-- Back to Home -->
+    <a href="/lokvanta/home" class="back-link">
+        ← Back to Home
+    </a>
+
+    <h1>Login</h1>
+
+    <p class="subtitle">
+        Sign in to access your account
+    </p>
+
+    <!-- Login Tabs -->
+    <div class="tabs">
+
+        <button type="button"
+                class="tab active"
+                onclick="showForm('citizen', this)">
+            Citizen
+        </button>
+
+        <button type="button"
+                class="tab"
+                onclick="showForm('contractor', this)">
+            Contractor
+        </button>
+
+        <button type="button"
+                class="tab"
+                onclick="showForm('official', this)">
+            Official
+        </button>
+
+    </div>
+
+
+    <!-- Citizen Login Form -->
+    <form id="citizen" class="form active-form">
+
+        <label>Email</label>
+
+        <input type="email"
+               id="citizenEmail"
+               placeholder="Enter Email"
+               required>
+
+        <label>Password</label>
+
+        <input type="password"
+               id="citizenPassword"
+               placeholder="Enter Password"
+               required>
+
+        <p id="citizenMessage" class="message"></p>
+
+        <button type="submit">
+            Login as Citizen
+        </button>
+
+        <div class="register-link">
+            <p>
+                Don't have an account?
+                <a href="/lokvanta/register">Register</a>
+            </p>
+        </div>
+
+    </form>
+
+
+    <!-- Contractor Login Form -->
+    <form id="contractor" class="form">
+
+        <label>Business Email</label>
+
+        <input type="email"
+               id="contractorEmail"
+               placeholder="Enter Business Email"
+               required>
+
+        <label>Password</label>
+
+        <input type="password"
+               id="contractorPassword"
+               placeholder="Enter Password"
+               required>
+
+        <p id="contractorMessage" class="message"></p>
+
+        <button type="submit">
+            Login as Contractor
+        </button>
+
+        <div class="register-link">
+            <p>
+                Don't have an account?
+                <a href="/lokvanta/register">Register</a>
+            </p>
+        </div>
+
+    </form>
+
+
+    <!-- Official Login Form -->
+    <form id="official" class="form">
+
+        <label>Government Email</label>
+
+        <input type="email"
+               id="officialEmail"
+               placeholder="Enter Government Email"
+               required>
+
+        <label>Password</label>
+
+        <input type="password"
+               id="officialPassword"
+               placeholder="Enter Password"
+               required>
+
+        <p id="officialMessage" class="message"></p>
+
+        <button type="submit">
+            Login as Official
+        </button>
+
+        <div class="register-link">
+            <p>
+                Don't have an account?
+                <a href="/lokvanta/register">Register</a>
+            </p>
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+// ------------------------------------
+// 1. Switch between login forms
+// ------------------------------------
+
+function showForm(role, button) {
+
+    // Hide all login forms
+    let forms = document.querySelectorAll(".form");
+
+    forms.forEach(form => {
+        form.classList.remove("active-form");
+    });
+
+    // Show the selected form
+    document.getElementById(role)
+            .classList.add("active-form");
+
+    // Remove active style from all tabs
+    let tabs = document.querySelectorAll(".tab");
+
+    tabs.forEach(tab => {
+        tab.classList.remove("active");
+    });
+
+    // Highlight the selected tab
+    button.classList.add("active");
+}
+
+
+// ------------------------------------
+// 2. Common login function
+// ------------------------------------
+
+async function loginUser(email, password, role, messageId) {
+
+    const message = document.getElementById(messageId);
+
+    message.textContent = "Please wait...";
+    message.style.color = "blue";
+
+    try {
+
+        // Send email and password to Spring Boot
+        const response = await fetch("/api/auth/login", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+
+        });
+
+        // Read backend response
+        const result = await response.json();
+
+        // Check whether login was successful
+        if (!response.ok) {
+
+            message.textContent =
+                result.message || "Invalid email or password.";
+
+            message.style.color = "red";
+
+            return;
+        }
+
+        // Check whether the selected tab matches the account type
+        if (result.userType !== role.toUpperCase()) {
+
+            // End the session if the wrong tab was selected
+            await fetch("/api/auth/logout", {
+                method: "POST"
+            });
+
+            message.textContent =
+                "Please select the correct login tab.";
+
+            message.style.color = "red";
+
+            return;
+        }
+
+        // Login successful
+        message.textContent = "Login successful!";
+
+        message.style.color = "green";
+
+        // Open the user's profile page
+        window.location.href = "/lokvanta/home";
+
+    } catch (error) {
+
+        message.textContent =
+            "Unable to connect to the server. Please try again.";
+
+        message.style.color = "red";
+
+        console.error("Login error:", error);
+    }
+}
+
+
+// ------------------------------------
+// 3. Citizen login
+// ------------------------------------
+
+document.getElementById("citizen")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const email =
+        document.getElementById("citizenEmail").value;
+
+    const password =
+        document.getElementById("citizenPassword").value;
+
+    loginUser(email, password, "CITIZEN", "citizenMessage");
+
+});
+
+
+// ------------------------------------
+// 4. Contractor login
+// ------------------------------------
+
+document.getElementById("contractor")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const email =
+        document.getElementById("contractorEmail").value;
+
+    const password =
+        document.getElementById("contractorPassword").value;
+
+    loginUser(email, password, "CONTRACTOR", "contractorMessage");
+
+});
+
+
+// ------------------------------------
+// 5. Official login
+// ------------------------------------
+
+document.getElementById("official")
+.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const email =
+        document.getElementById("officialEmail").value;
+
+    const password =
+        document.getElementById("officialPassword").value;
+
+    loginUser(email, password, "OFFICIAL", "officialMessage");
+
+});
+
+</script>
+
+</body>
+</html>

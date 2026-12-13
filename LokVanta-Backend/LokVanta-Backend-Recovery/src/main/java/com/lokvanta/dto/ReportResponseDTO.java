@@ -1,4 +1,3 @@
-
 package com.lokvanta.dto;
 
 import java.time.LocalDateTime;
@@ -23,6 +22,16 @@ public class ReportResponseDTO {
 
     private String citizenName;
     private String citizenEmail;
+
+    private Long contractorId;
+    private String contractorName;
+    private String workStatus;
+    private String workDescription;
+    private LocalDateTime workCompletedAt;
+
+    private String verificationStatus;
+    private String verificationRemarks;
+    private LocalDateTime verifiedAt;
 
     public ReportResponseDTO() {
     }
@@ -145,5 +154,69 @@ public class ReportResponseDTO {
 
     public void setCitizenEmail(String citizenEmail) {
         this.citizenEmail = citizenEmail;
+    }
+
+    public Long getContractorId() {
+        return contractorId;
+    }
+
+    public void setContractorId(Long contractorId) {
+        this.contractorId = contractorId;
+    }
+
+    public String getContractorName() {
+        return contractorName;
+    }
+
+    public void setContractorName(String contractorName) {
+        this.contractorName = contractorName;
+    }
+
+    public String getWorkStatus() {
+        return workStatus;
+    }
+
+    public void setWorkStatus(String workStatus) {
+        this.workStatus = workStatus;
+    }
+
+    public String getWorkDescription() {
+        return workDescription;
+    }
+
+    public void setWorkDescription(String workDescription) {
+        this.workDescription = workDescription;
+    }
+
+    public LocalDateTime getWorkCompletedAt() {
+        return workCompletedAt;
+    }
+
+    public void setWorkCompletedAt(LocalDateTime workCompletedAt) {
+        this.workCompletedAt = workCompletedAt;
+    }
+
+    public String getVerificationStatus() {
+        return verificationStatus;
+    }
+
+    public void setVerificationStatus(String verificationStatus) {
+        this.verificationStatus = verificationStatus;
+    }
+
+    public String getVerificationRemarks() {
+        return verificationRemarks;
+    }
+
+    public void setVerificationRemarks(String verificationRemarks) {
+        this.verificationRemarks = verificationRemarks;
+    }
+
+    public LocalDateTime getVerifiedAt() {
+        return verifiedAt;
+    }
+
+    public void setVerifiedAt(LocalDateTime verifiedAt) {
+        this.verifiedAt = verifiedAt;
     }
 }

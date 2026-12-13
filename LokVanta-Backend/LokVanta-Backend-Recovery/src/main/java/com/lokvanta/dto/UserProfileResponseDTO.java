@@ -17,9 +17,12 @@ public class UserProfileResponseDTO {
     private String state;
     private String address;
 
+    // Contractor details
     private String contractorName;
     private String contractorId;
+    private String contractorSpecialization;
 
+    // Official details
     private String department;
     private String employeeId;
 
@@ -92,6 +95,7 @@ public class UserProfileResponseDTO {
         this.address = address;
     }
 
+    // Contractor name
     public String getContractorName() {
         return contractorName;
     }
@@ -100,6 +104,7 @@ public class UserProfileResponseDTO {
         this.contractorName = contractorName;
     }
 
+    // Contractor ID
     public String getContractorId() {
         return contractorId;
     }
@@ -108,6 +113,16 @@ public class UserProfileResponseDTO {
         this.contractorId = contractorId;
     }
 
+    // Contractor specialization
+    public String getContractorSpecialization() {
+        return contractorSpecialization;
+    }
+
+    public void setContractorSpecialization(String contractorSpecialization) {
+        this.contractorSpecialization = contractorSpecialization;
+    }
+
+    // Official department
     public String getDepartment() {
         return department;
     }
@@ -116,6 +131,7 @@ public class UserProfileResponseDTO {
         this.department = department;
     }
 
+    // Official employee ID
     public String getEmployeeId() {
         return employeeId;
     }

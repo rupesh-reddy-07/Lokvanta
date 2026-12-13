@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lokvanta</title>
+	<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/style.css?v=2" th:href="@{/style.css(v=2)}">
+    <link rel="stylesheet" href="/profileStyle.css" th:href="@{/profileStyle.css}">
+</head>
+<body>
+    <header>
+        <nav class="navbar" aria-label="Main navigation">
+            <div class="logo">
+                <h2>Lokvanta</h2>
+            </div>
+
+            <ul class="nav-links">
+                <li><a href="/lokvanta/home" class="active">Home</a></li>
+
+                <li th:if="${isCitizen}">
+                    <a href="/lokvanta/report-issue">Report Issue</a>
+                </li>
+                <li th:if="${isCitizen}">
+                    <a href="/lokvanta/my-complaints">My Complaints</a>
+                </li>
+                <li th:if="${isCitizen}">
+                    <a href="/lokvanta/analytics">Analytics</a>
+                </li>
+
+                <li th:if="${isOfficial}">
+                    <a href="/lokvanta/official-dashboard">Official Dashboard</a>
+                </li>
+                <li th:if="${isOfficial}">
+                    <a href="/lokvanta/official-complaints">Assigned Complaints</a>
+                </li>
+
+                <li th:if="${isContractor}">
+                    <a href="/lokvanta/contractor-work">Assigned Work</a>
+                </li>
+                <li th:if="${isContractor}">
+                    <a href="/lokvanta/work-progress">Work Progress</a>
+                </li>
+
+                <li th:unless="${isLoggedIn}">
+                    <a href="/lokvanta/login">Login</a>
+                </li>
+                <li th:unless="${isLoggedIn}">
+                    <a href="/lokvanta/register">Create Account</a>
+                </li>
+                <li th:if="${isLoggedIn}">
+                    <a href="#profileModal" onclick="openProfile(); return false;">My Profile</a>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero" th:unless="${isLoggedIn}">
+            <div class="badge">Empowering Civic Engagement</div>
+            <h1>Report. Track. <span>Resolve.</span></h1>
+            <p>
+                Join Lokvanta and help improve your community.
+                Report civic issues and stay informed about their resolution.
+            </p>
+            <div class="hero-buttons">
+                <button type="button" class="report-btn"
+                        onclick="window.location.href='/lokvanta/register'">
+                    Create Account
+                </button>
+                <button type="button" class="view-btn"
+                        onclick="window.location.href='/lokvanta/login'">
+                    Login
+                </button>
+            </div>
+        </section>
+
+        <section class="hero" th:if="${isCitizen}">
+            <div class="badge">Empowering Civic Engagement</div>
+            <h1>Report. Track. <span>Resolve.</span></h1>
+            <p>
+                Report potholes, garbage, and streetlight problems.
+                Track the progress of your complaints from submission to resolution.
+            </p>
+            <div class="hero-buttons">
+                <button type="button" class="report-btn"
+                        onclick="window.location.href='/lokvanta/report-issue'">
+                    Report an Issue
+                </button>
+                <button type="button" class="view-btn"
+                        onclick="window.location.href='/lokvanta/my-complaints'">
+                    My Complaints
+                </button>
+            </div>
+        </section>
+
+        <section class="hero" th:if="${isOfficial}">
+            <div class="badge">Official Administration Portal</div>
+            <h1>Manage. Review. <span>Resolve.</span></h1>
+            <p>Review citizen complaints, manage assigned issues, and update their status.</p>
+            <div class="hero-buttons">
+                <button type="button" class="report-btn"
+                        onclick="window.location.href='/lokvanta/official-dashboard'">
+                    Open Official Dashboard
+                </button>
+                <button type="button" class="view-btn"
+                        onclick="window.location.href='/lokvanta/official-complaints'">
+                    View Assigned Complaints
+                </button>
+            </div>
+        </section>
+
+        <section class="hero" th:if="${isContractor}">
+            <div class="badge">Lokvanta Contractor Portal</div>
+            <h1>Work. Update. <span>Complete.</span></h1>
+            <p>Review your assigned work, record progress, and submit completed work for verification.</p>
+            <div class="hero-buttons">
+                <button type="button" class="report-btn"
+                        onclick="window.location.href='/lokvanta/contractor-work'">
+                    View Assigned Work
+                </button>
+                <button type="button" class="view-btn"
+                        onclick="window.location.href='/lokvanta/work-progress'">
+                    Work Progress
+                </button>
+            </div>
+        </section>
+
+		<section class="stats" aria-label="LokVanta statistics">
+		    <div class="stat-card">
+		        <h2 th:text="${issuesReported}">0</h2>
+		        <p>Issues Reported</p>
+		    </div>
+		
+		    <div class="stat-card">
+		        <h2 th:text="${issuesResolved}">0</h2>
+		        <p>Issues Resolved</p>
+		    </div>
+		
+		    <div class="stat-card">
+		        <h2 th:text="${activeCitizens}">0</h2>
+		        <p>Active Citizens</p>
+		    </div>
+		
+		    <div class="stat-card">
+		        <h2 th:text="${averageApprovalTime}">No data</h2>
+		        <p>Average Time to Approval</p>
+		    </div>
+		</section>
+
+        <section class="how-it-works">
+            <h2>How Lokvanta Works</h2>
+            <p>Citizens and officials can follow each complaint through to resolution.</p>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>Report Issue</h3>
+                    <p>Citizens report an issue with its location and optional evidence.</p>
+                </div>
+                <div class="card">
+                    <h3>Track Status</h3>
+                    <p>Citizens check progress on their submitted complaints.</p>
+                </div>
+                <div class="card">
+                    <h3>Authorities Review</h3>
+                    <p>Officials review complaints and coordinate the work.</p>
+                </div>
+                <div class="card">
+                    <h3>Issue Resolved</h3>
+                    <p>Citizens can see when a complaint has been resolved.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+	<footer style="padding: 24px 16px; text-align: center; background: #eaf4fb; color: #17364b;">
+    <p>
+        &copy; <span th:text="${copyrightYear}">2026</span>
+        Rupesh Reddy Bhumana. All rights reserved.
+    </p>
+	</footer>
+    <div id="profileModal" class="profile-modal"
+         role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+        <div class="profile-modal-content">
+            <button type="button" class="profile-close"
+                    aria-label="Close profile" onclick="closeProfile()">
+                &times;
+            </button>
+
+            <h2 id="profileTitle">My Profile</h2>
+            <p id="profileAccountType" class="profile-account-type">Account Type</p>
+            <p id="profileMessage" class="profile-message" aria-live="polite"></p>
+
+            <div id="profileDetails" style="display: none;">
+                <div class="profile-detail">
+                    <strong>Name:</strong>
+                    <span id="profileName"></span>
+                </div>
+                <div class="profile-detail">
+                    <strong>Email:</strong>
+                    <span id="profileEmail"></span>
+                </div>
+                <div id="phoneRow" class="profile-detail">
+                    <strong>Phone:</strong>
+                    <span id="profilePhone"></span>
+                </div>
+
+                <div id="citizenDetails" style="display: none;">
+                    <div class="profile-detail">
+                        <strong>City:</strong>
+                        <span id="profileCity"></span>
+                    </div>
+                    <div class="profile-detail">
+                        <strong>State:</strong>
+                        <span id="profileState"></span>
+                    </div>
+                    <div class="profile-detail">
+                        <strong>Address:</strong>
+                        <span id="profileAddress"></span>
+                    </div>
+                </div>
+
+                <div id="contractorDetails" style="display: none;">
+                    <div class="profile-detail">
+                        <strong>Business Name:</strong>
+                        <span id="profileBusinessName"></span>
+                    </div>
+                    <div class="profile-detail">
+                        <strong>Contractor ID:</strong>
+                        <span id="profileContractorId"></span>
+                    </div>
+                </div>
+
+                <div id="officialDetails" style="display: none;">
+                    <div class="profile-detail">
+                        <strong>Department:</strong>
+                        <span id="profileDepartment"></span>
+                    </div>
+                    <div class="profile-detail">
+                        <strong>Employee ID:</strong>
+                        <span id="profileEmployeeId"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button type="button" class="profile-close-action" onclick="closeProfile()">
+                    Close
+                </button>
+                <button type="button" class="profile-logout" onclick="logout()">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function setProfileValue(elementId, value) {
+            document.getElementById(elementId).textContent = value || "Not provided";
+        }
+
+        async function openProfile() {
+            const modal = document.getElementById("profileModal");
+            const message = document.getElementById("profileMessage");
+            const details = document.getElementById("profileDetails");
+
+            modal.style.display = "flex";
+            document.getElementById("profileAccountType").textContent = "Account Type";
+            message.textContent = "Loading profile...";
+            details.style.display = "none";
+
+            try {
+                const response = await fetch("/api/auth/profile");
+
+                if (response.status === 401) {
+                    message.textContent = "Your session has expired. Please log in again.";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve profile.");
+                }
+
+                const profile = await response.json();
+
+                setProfileValue("profileAccountType", profile.userType);
+                setProfileValue("profileName", profile.name);
+                setProfileValue("profileEmail", profile.email);
+                setProfileValue("profilePhone", profile.phoneNumber);
+
+                document.getElementById("phoneRow").style.display =
+                    profile.phoneNumber ? "block" : "none";
+
+                document.getElementById("citizenDetails").style.display =
+                    profile.userType === "CITIZEN" ? "block" : "none";
+                document.getElementById("contractorDetails").style.display =
+                    profile.userType === "CONTRACTOR" ? "block" : "none";
+                document.getElementById("officialDetails").style.display =
+                    profile.userType === "OFFICIAL" ? "block" : "none";
+
+                setProfileValue("profileCity", profile.city);
+                setProfileValue("profileState", profile.state);
+                setProfileValue("profileAddress", profile.address);
+                setProfileValue("profileBusinessName", profile.contractorName);
+                setProfileValue("profileContractorId", profile.contractorId);
+                setProfileValue("profileDepartment", profile.department);
+                setProfileValue("profileEmployeeId", profile.employeeId);
+
+                message.textContent = "";
+                details.style.display = "block";
+            } catch (error) {
+                message.textContent = "Unable to load profile. Please try again.";
+                console.error(error);
+            }
+        }
+
+        function closeProfile() {
+            document.getElementById("profileModal").style.display = "none";
+        }
+
+        async function logout() {
+            try {
+                const response = await fetch("/api/auth/logout", { method: "POST" });
+
+                if (response.ok) {
+                    window.location.href = "/lokvanta/home";
+                    return;
+                }
+
+                alert("Unable to log out. Please try again.");
+            } catch (error) {
+                alert("Server connection failed.");
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

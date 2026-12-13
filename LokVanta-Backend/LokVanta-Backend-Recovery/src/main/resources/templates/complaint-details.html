@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Details - LokVanta</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #183b56;
+        }
+
+        .detail {
+            padding: 14px 0;
+            border-bottom: 1px solid #eee;
+            overflow-wrap: anywhere;
+        }
+
+        .detail strong {
+            display: inline-block;
+            min-width: 160px;
+            color: #444;
+        }
+
+        .status-form {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f4f7fb;
+            border-radius: 10px;
+        }
+
+        #complaintEvidence summary {
+            color: #183b56;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #complaintEvidence a {
+            color: #235ab5;
+        }
+
+        select,
+        textarea {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        button {
+            background: #3979ed;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .approve-button {
+            background: #166534;
+        }
+
+        .reject-button {
+            background: #b42318;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #235ab5;
+            background: none;
+            padding: 0;
+            border: none;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <button type="button" class="back-btn" onclick="goBackToAssignedComplaints()">
+            ← Back to Assigned Complaints
+        </button>
+
+        <h1>Complaint Details</h1>
+        <p id="loadingMessage" role="status">Loading complaint details...</p>
+        <input type="hidden" id="complaintId" th:value="${reportId}">
+
+        <div id="complaintContent" hidden>
+            <div class="detail"><strong>Complaint ID:</strong> <span id="reportId"></span></div>
+            <div class="detail"><strong>Category:</strong> <span id="category"></span></div>
+            <div class="detail"><strong>Priority:</strong> <span id="priority"></span></div>
+            <div class="detail"><strong>Description:</strong> <span id="description"></span></div>
+            <div class="detail"><strong>House / Building:</strong> <span id="houseBuilding"></span></div>
+            <div class="detail"><strong>Street:</strong> <span id="streetRoad"></span></div>
+            <div class="detail"><strong>Area:</strong> <span id="areaLocality"></span></div>
+            <div class="detail"><strong>Landmark:</strong> <span id="landmark"></span></div>
+            <div class="detail"><strong>City:</strong> <span id="city"></span></div>
+            <div class="detail"><strong>State:</strong> <span id="state"></span></div>
+            <div class="detail"><strong>PIN Code:</strong> <span id="pinCode"></span></div>
+            <div class="detail"><strong>Citizen:</strong> <span id="citizenName"></span></div>
+            <div class="detail"><strong>Citizen Email:</strong> <span id="citizenEmail"></span></div>
+            <div class="detail"><strong>Current Status:</strong> <span id="currentStatus"></span></div>
+
+            <div id="complaintEvidence" class="detail"></div>
+
+            <section class="status-form">
+                <h3>Contractor Assignment</h3>
+                <p id="assignmentMessage" role="status"></p>
+
+                <form id="assignmentForm" hidden>
+                    <label for="contractorSelect">Matching contractor</label>
+                    <select id="contractorSelect" required></select>
+                    <button type="submit" id="assignButton">Assign Contractor</button>
+                </form>
+
+                <div id="contractorProgress" hidden>
+                    <div class="detail">
+                        <strong>Work Status:</strong>
+                        <span id="contractorWorkStatus"></span>
+                    </div>
+                    <div class="detail">
+                        <strong>Latest Work Description:</strong>
+                        <span id="contractorWorkDescription"></span>
+                    </div>
+                    <div class="detail">
+                        <strong>Verification:</strong>
+                        <span id="contractorVerificationStatus"></span>
+                    </div>
+                    <div class="detail">
+                        <strong>Official Remarks:</strong>
+                        <span id="contractorVerificationRemarks"></span>
+                    </div>
+
+                    <form id="verificationForm" hidden>
+                        <h3>Review Submitted Work</h3>
+
+                        <label for="reviewRemarks">Remarks (required when rejecting)</label>
+                        <textarea id="reviewRemarks" rows="4" maxlength="2000"></textarea>
+
+                        <button type="submit" value="APPROVE" class="approve-button">
+                            Approve Work
+                        </button>
+                        <button type="submit" value="REJECT" class="reject-button">
+                            Reject Work
+                        </button>
+                    </form>
+
+                    <p id="verificationMessage" role="status"></p>
+                </div>
+            </section>
+
+            <section class="status-form">
+                <h3>Update Complaint Status</h3>
+                <label for="newStatus">New Status</label>
+                <select id="newStatus">
+                    <option value="SUBMITTED">Submitted</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="RESOLVED">Resolved</option>
+                </select>
+                <button type="button" id="updateStatusBtn">Update Status</button>
+            </section>
+        </div>
+    </main>
+
+    <script src="/report-evidence.js"></script>
+    <script>
+        function goBackToAssignedComplaints() {
+            window.location.replace("/lokvanta/official-complaints");
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const reportId = document.getElementById("complaintId").value;
+            const endpoint = "/api/reports/" + encodeURIComponent(reportId);
+            const loadingMessage = document.getElementById("loadingMessage");
+            const complaintContent = document.getElementById("complaintContent");
+            const evidenceContainer = document.getElementById("complaintEvidence");
+
+            const statusSelect = document.getElementById("newStatus");
+            const updateStatusBtn = document.getElementById("updateStatusBtn");
+
+            const assignmentForm = document.getElementById("assignmentForm");
+            const assignmentMessage = document.getElementById("assignmentMessage");
+            const contractorSelect = document.getElementById("contractorSelect");
+            const assignButton = document.getElementById("assignButton");
+
+            const verificationForm = document.getElementById("verificationForm");
+            const reviewRemarks = document.getElementById("reviewRemarks");
+            const verificationMessage = document.getElementById("verificationMessage");
+            const verificationButtons = verificationForm.querySelectorAll("button");
+
+            async function readResponse(response, fallbackMessage) {
+                const text = await response.text();
+                let result;
+
+                try {
+                    result = JSON.parse(text);
+                } catch {
+                    result = { message: text };
+                }
+
+                if (!response.ok) {
+                    throw new Error(result?.message || result?.error || fallbackMessage);
+                }
+
+                return result;
+            }
+
+            function showContractorProgress(complaint) {
+                const hasContractor = complaint.contractorId != null;
+                const workStatus = complaint.workStatus || "NOT_STARTED";
+                const verificationStatus = complaint.verificationStatus || "PENDING";
+
+                document.getElementById("contractorProgress").hidden = !hasContractor;
+                document.getElementById("contractorWorkStatus").textContent =
+                    workStatus.replaceAll("_", " ");
+                document.getElementById("contractorWorkDescription").textContent =
+                    complaint.workDescription || "No progress notes yet.";
+                document.getElementById("contractorVerificationStatus").textContent =
+                    verificationStatus.replaceAll("_", " ");
+                document.getElementById("contractorVerificationRemarks").textContent =
+                    complaint.verificationRemarks || "No remarks yet.";
+
+                verificationForm.hidden = !(
+                    hasContractor
+                    && workStatus === "SUBMITTED_FOR_VERIFICATION"
+                    && verificationStatus === "PENDING"
+                );
+            }
+
+            async function loadMatchingContractors(complaint) {
+                assignmentForm.hidden = true;
+
+                if (complaint.contractorId != null) {
+                    assignmentMessage.textContent = "Assigned to " +
+                        (complaint.contractorName || "contractor #" + complaint.contractorId);
+                    return;
+                }
+
+                if (complaint.status === "RESOLVED") {
+                    assignmentMessage.textContent = "This complaint is already resolved.";
+                    return;
+                }
+
+                assignmentMessage.textContent = "Loading matching contractors...";
+
+                try {
+                    const response = await fetch(endpoint + "/matching-contractors");
+                    const contractors = await readResponse(response, "Could not load contractors.");
+
+                    contractorSelect.replaceChildren(new Option("Choose a contractor", ""));
+
+                    for (const contractor of contractors) {
+                        const name = contractor.contractorName || contractor.name;
+                        contractorSelect.add(new Option(name, contractor.id));
+                    }
+
+                    assignmentForm.hidden = contractors.length === 0;
+                    assignmentMessage.textContent = contractors.length === 0
+                        ? "No contractor has registered for this issue category."
+                        : "";
+                } catch (error) {
+                    assignmentMessage.textContent = error.message;
+                }
+            }
+
+            async function loadComplaintDetails() {
+                try {
+                    const response = await fetch(endpoint, { cache: "no-store" });
+                    const complaint = await readResponse(
+                        response, "Unable to load complaint details."
+                    );
+
+                    const fields = {
+                        reportId: complaint.reportId,
+                        category: complaint.issueCategory,
+                        priority: complaint.priority,
+                        description: complaint.description,
+                        houseBuilding: complaint.houseBuilding,
+                        streetRoad: complaint.streetRoad,
+                        areaLocality: complaint.areaLocality,
+                        landmark: complaint.landmark,
+                        city: complaint.city,
+                        state: complaint.state,
+                        pinCode: complaint.pinCode,
+                        citizenName: complaint.citizenName,
+                        citizenEmail: complaint.citizenEmail,
+                        currentStatus: complaint.status
+                    };
+
+                    for (const [id, value] of Object.entries(fields)) {
+                        document.getElementById(id).textContent = value ?? "N/A";
+                    }
+
+                    statusSelect.value = complaint.status;
+
+                    if (!evidenceContainer.firstElementChild) {
+                        evidenceContainer.appendChild(createEvidencePanel(complaint.reportId));
+                    }
+
+                    showContractorProgress(complaint);
+                    loadMatchingContractors(complaint);
+                    loadingMessage.hidden = true;
+                    complaintContent.hidden = false;
+                } catch (error) {
+                    loadingMessage.textContent = error.message;
+                    loadingMessage.hidden = false;
+                }
+            }
+
+            assignmentForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                assignButton.disabled = true;
+                assignmentMessage.textContent = "Assigning contractor...";
+
+                try {
+                    const response = await fetch(endpoint + "/assign-contractor", {
+                        method: "PUT",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ contractorId: Number(contractorSelect.value) })
+                    });
+
+                    const result = await readResponse(response, "Could not assign contractor.");
+                    assignmentForm.hidden = true;
+                    assignmentMessage.textContent = "Assigned to " + result.contractorName;
+                    await loadComplaintDetails();
+                } catch (error) {
+                    assignmentMessage.textContent = error.message;
+                } finally {
+                    assignButton.disabled = false;
+                }
+            });
+
+            verificationForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+
+                const decision = event.submitter?.value;
+                const remarks = reviewRemarks.value.trim();
+
+                if (decision !== "APPROVE" && decision !== "REJECT") {
+                    return;
+                }
+
+                if (decision === "REJECT" && !remarks) {
+                    verificationMessage.textContent =
+                        "Enter remarks explaining what the contractor needs to fix.";
+                    reviewRemarks.focus();
+                    return;
+                }
+
+                verificationButtons.forEach(button => {
+                    button.disabled = true;
+                });
+                verificationMessage.textContent = "Saving your decision...";
+
+                try {
+                    const response = await fetch(endpoint + "/verify-work", {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ decision, remarks })
+                    });
+
+                    await readResponse(response, "Could not save the verification decision.");
+
+                    reviewRemarks.value = "";
+                    verificationForm.hidden = true;
+                    verificationMessage.textContent = decision === "APPROVE"
+                        ? "Work approved. The complaint is resolved."
+                        : "Work rejected. The contractor can see your remarks.";
+
+                    await loadComplaintDetails();
+                } catch (error) {
+                    verificationMessage.textContent = error.message;
+                } finally {
+                    verificationButtons.forEach(button => {
+                        button.disabled = false;
+                    });
+                }
+            });
+
+            updateStatusBtn.addEventListener("click", async function () {
+                updateStatusBtn.disabled = true;
+                updateStatusBtn.textContent = "Updating...";
+
+                try {
+                    const response = await fetch(endpoint + "/status", {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ status: statusSelect.value })
+                    });
+
+                    const result = await readResponse(response, "Status update failed.");
+                    document.getElementById("currentStatus").textContent = result.status;
+                    statusSelect.value = result.status;
+                    alert("Complaint status updated to " + result.status);
+                } catch (error) {
+                    alert("Update failed: " + error.message);
+                } finally {
+                    updateStatusBtn.disabled = false;
+                    updateStatusBtn.textContent = "Update Status";
+                }
+            });
+
+            loadComplaintDetails();
+        });
+    </script>
+</body>
+</html>

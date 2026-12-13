@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account</title>
+    <link rel="stylesheet" href="/registerStyle.css">
+</head>
+<body>
+    <div class="register-card">
+        <h1>Create an Account</h1>
+        <p class="subtitle">Join LokVanta to report and track civic issues</p>
+
+        <div class="role-tabs">
+            <button type="button" class="tab-btn active" onclick="showForm('citizen', this)">
+                Citizen
+            </button>
+            <button type="button" class="tab-btn" onclick="showForm('contractor', this)">
+                Contractor
+            </button>
+            <button type="button" class="tab-btn" onclick="showForm('official', this)">
+                Official
+            </button>
+        </div>
+
+        <form id="citizen" class="form active-form">
+            <label for="citizenName">Full Name</label>
+            <input type="text" id="citizenName" placeholder="Enter Full Name" required>
+
+            <label for="citizenEmail">Email</label>
+            <input type="email" id="citizenEmail" placeholder="Enter Email" required>
+
+            <label for="citizenPhone">Phone Number</label>
+            <input type="tel" id="citizenPhone" maxlength="10" pattern="[0-9]{10}"
+                   placeholder="Enter Phone Number" required>
+
+            <label for="citizenAddress">Address</label>
+            <input type="text" id="citizenAddress" placeholder="Enter Full Address" required>
+
+            <label for="citizenCity">City</label>
+            <input type="text" id="citizenCity" placeholder="Enter City" required>
+
+            <label for="citizenState">State</label>
+            <input type="text" id="citizenState" placeholder="Enter State" required>
+
+            <label for="citizenPassword">Password</label>
+            <input type="password" id="citizenPassword" placeholder="Enter Password" required>
+
+            <label for="citizenConfirmPassword">Re-Enter Password</label>
+            <input type="password" id="citizenConfirmPassword"
+                   placeholder="Re-Enter Password" required>
+
+            <div class="agree-section">
+                <input type="checkbox" id="citizenTerms" required>
+                <label for="citizenTerms">
+                    I agree to the Terms &amp; Conditions and Privacy Policy
+                </label>
+            </div>
+
+            <div id="citizenMessage"></div>
+            <button type="submit">Create Citizen Account</button>
+
+            <div class="login-link">
+                <p>Already have an account? <a href="/lokvanta/login">Login</a></p>
+            </div>
+        </form>
+
+        <form id="contractor" class="form">
+            <label for="contractorName">Contractor Name</label>
+            <input type="text" id="contractorName" placeholder="Enter Name" required>
+
+            <label for="businessEmail">Contractor Email</label>
+            <input type="email" id="businessEmail" placeholder="Enter Email" required>
+
+            <label for="businessPhoneNumber">Contractor Phone Number</label>
+            <input type="tel" id="businessPhoneNumber" maxlength="10" pattern="[0-9]{10}"
+                   placeholder="Enter Phone Number" required>
+
+            <label for="contractorSpecialization">Contractor Specialization</label>
+            <select id="contractorSpecialization" required>
+                <option value="">Select Your Specialization</option>
+                <option value="Roads &amp; Pothole">Road Repair</option>
+                <option value="Garbage &amp; Waste Management">Waste Management</option>
+                <option value="Water Leakage">Plumbing</option>
+                <option value="Street Light &amp; Electricity">Electrical Work</option>
+                <option value="Public Property Damage">Civil Works</option>
+                <option value="Drainage &amp; Sewage">Drainage &amp; Sewage</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <div id="otherSpecializationContainer" style="display: none;">
+                <label for="otherSpecialization">Enter Your Specialization</label>
+                <input type="text" id="otherSpecialization" maxlength="100"
+                       placeholder="Enter your specialization" disabled>
+            </div>
+
+            <label for="contractorPassword">Password</label>
+            <input type="password" id="contractorPassword" placeholder="Enter Password" required>
+
+            <label for="contractorConfirmPassword">Re-Enter Password</label>
+            <input type="password" id="contractorConfirmPassword"
+                   placeholder="Re-Enter Password" required>
+
+            <div class="agree-section">
+                <input type="checkbox" id="contractorTerms" required>
+                <label for="contractorTerms">
+                    I agree to the Terms &amp; Conditions and Privacy Policy
+                </label>
+            </div>
+
+            <div id="contractorMessage"></div>
+            <button type="submit">Create Contractor Account</button>
+
+            <div class="login-link">
+                <p>Already have an account? <a href="/lokvanta/login">Login</a></p>
+            </div>
+        </form>
+
+        <form id="official" class="form">
+            <label for="officialName">Official Name</label>
+            <input type="text" id="officialName" placeholder="Enter Name" required>
+
+            <label for="governmentEmail">Government Email</label>
+            <input type="email" id="governmentEmail"
+                   placeholder="Enter Government Email" required>
+
+            <label for="department">Department</label>
+            <input type="text" id="department" placeholder="Department Name" required>
+
+            <label for="employeeId">Employee ID</label>
+            <input type="text" id="employeeId" placeholder="Employee ID" required>
+
+            <label for="officialPassword">Password</label>
+            <input type="password" id="officialPassword" placeholder="Enter Password" required>
+
+            <label for="officialConfirmPassword">Re-Enter Password</label>
+            <input type="password" id="officialConfirmPassword"
+                   placeholder="Re-Enter Password" required>
+
+            <div class="agree-section">
+                <input type="checkbox" id="officialTerms" required>
+                <label for="officialTerms">
+                    I agree to the Terms &amp; Conditions and Privacy Policy
+                </label>
+            </div>
+
+            <div id="officialMessage"></div>
+            <button type="submit">Create Official Account</button>
+
+            <div class="login-link">
+                <p>Already have an account? <a href="/lokvanta/login">Login</a></p>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function showForm(role, button) {
+            document.querySelectorAll(".form").forEach(form => {
+                form.classList.remove("active-form");
+            });
+            document.getElementById(role).classList.add("active-form");
+
+            document.querySelectorAll(".tab-btn").forEach(tab => {
+                tab.classList.remove("active");
+            });
+            button.classList.add("active");
+        }
+
+        async function registerUser(apiUrl, userData, messageId) {
+            const message = document.getElementById(messageId);
+            message.textContent = "";
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(userData)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    window.location.href = "/lokvanta/home";
+                } else {
+                    message.textContent = result.message || result.error
+                        || "Registration failed. Please try again.";
+                }
+            } catch (error) {
+                message.textContent = "Something went wrong. Please try again.";
+                console.error(error);
+            }
+        }
+
+        document.getElementById("citizen").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const password = document.getElementById("citizenPassword").value;
+            const confirmPassword = document.getElementById("citizenConfirmPassword").value;
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            const citizenData = {
+                name: document.getElementById("citizenName").value,
+                email: document.getElementById("citizenEmail").value,
+                phoneNumber: document.getElementById("citizenPhone").value,
+                password: password,
+                reEnterPassword: confirmPassword,
+                city: document.getElementById("citizenCity").value,
+                state: document.getElementById("citizenState").value,
+                address: document.getElementById("citizenAddress").value,
+                termsAccepted: document.getElementById("citizenTerms").checked
+            };
+
+            registerUser("/api/auth/register/citizen", citizenData, "citizenMessage");
+        });
+
+        const contractorSpecialization = document.getElementById("contractorSpecialization");
+        const otherSpecializationContainer = document.getElementById("otherSpecializationContainer");
+        const otherSpecialization = document.getElementById("otherSpecialization");
+
+        contractorSpecialization.addEventListener("change", function () {
+            if (this.value === "Other") {
+                otherSpecializationContainer.style.display = "block";
+                otherSpecialization.disabled = false;
+                otherSpecialization.required = true;
+                otherSpecialization.focus();
+            } else {
+                otherSpecializationContainer.style.display = "none";
+                otherSpecialization.disabled = true;
+                otherSpecialization.required = false;
+                otherSpecialization.value = "";
+            }
+        });
+
+        document.getElementById("contractor").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const password = document.getElementById("contractorPassword").value;
+            const confirmPassword = document.getElementById("contractorConfirmPassword").value;
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            let specialization = contractorSpecialization.value;
+
+            if (specialization === "Other") {
+                specialization = otherSpecialization.value.trim();
+
+                if (!specialization) {
+                    alert("Please enter your specialization.");
+                    otherSpecialization.focus();
+                    return;
+                }
+            }
+
+            const contractorData = {
+                contractorName: document.getElementById("contractorName").value,
+                businessEmail: document.getElementById("businessEmail").value,
+                businessPhoneNumber: document.getElementById("businessPhoneNumber").value,
+                contractorSpecialization: specialization,
+                password: password,
+                reEnterPassword: confirmPassword,
+                termsAccepted: document.getElementById("contractorTerms").checked
+            };
+
+            registerUser("/api/auth/register/contractor", contractorData, "contractorMessage");
+        });
+
+        document.getElementById("official").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const password = document.getElementById("officialPassword").value;
+            const confirmPassword = document.getElementById("officialConfirmPassword").value;
+
+            if (password !== confirmPassword) {
+                alert("Passwords do not match!");
+                return;
+            }
+
+            const officialData = {
+                name: document.getElementById("officialName").value.trim(),
+                governmentEmail: document.getElementById("governmentEmail").value,
+                department: document.getElementById("department").value,
+                employeeId: document.getElementById("employeeId").value,
+                password: password,
+                reEnterPassword: confirmPassword,
+                termsAccepted: document.getElementById("officialTerms").checked
+            };
+
+            registerUser("/api/auth/register/official", officialData, "officialMessage");
+        });
+    </script>
+</body>
+</html>

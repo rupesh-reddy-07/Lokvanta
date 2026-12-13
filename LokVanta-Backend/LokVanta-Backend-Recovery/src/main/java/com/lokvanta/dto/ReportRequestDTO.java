@@ -6,6 +6,7 @@ public class ReportRequestDTO {
     private Long citizenId;
 
     private String issueCategory;
+    private String otherCategory;
     private String priority;
     private String description;
 
@@ -36,6 +37,15 @@ public class ReportRequestDTO {
 
     public void setIssueCategory(String issueCategory) {
         this.issueCategory = issueCategory;
+    }
+
+    // Custom category when Citizen selects Other.
+    public String getOtherCategory() {
+        return otherCategory;
+    }
+
+    public void setOtherCategory(String otherCategory) {
+        this.otherCategory = otherCategory;
     }
 
     public String getPriority() {

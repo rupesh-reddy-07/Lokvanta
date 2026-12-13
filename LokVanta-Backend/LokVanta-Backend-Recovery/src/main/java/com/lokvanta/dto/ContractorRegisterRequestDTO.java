@@ -9,6 +9,7 @@ public class ContractorRegisterRequestDTO {
     private String password;
     private String reEnterPassword;
     private Boolean termsAccepted;
+    private String contractorSpecialization;
 
     public ContractorRegisterRequestDTO() {
     }
@@ -59,5 +60,13 @@ public class ContractorRegisterRequestDTO {
 
     public void setTermsAccepted(Boolean termsAccepted) {
         this.termsAccepted = termsAccepted;
+    }
+
+    public String getContractorSpecialization() {
+        return contractorSpecialization;
+    }
+
+    public void setContractorSpecialization(String contractorSpecialization) {
+        this.contractorSpecialization = contractorSpecialization;
     }
 }

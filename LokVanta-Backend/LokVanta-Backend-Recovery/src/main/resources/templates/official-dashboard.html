@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Dashboard - LokVanta</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #183b56;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e0e6ed;
+        }
+
+        .card h3 {
+            color: #555;
+            margin-top: 0;
+        }
+
+        .card p {
+            color: #3979ed;
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 0;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf1fa;
+        }
+
+        .view-btn {
+            background: #3979ed;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .view-btn:hover {
+            background: #245fc7;
+        }
+
+        .message {
+            padding: 15px;
+            color: #555;
+        }
+
+        @media (max-width: 800px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Official Dashboard</h1>
+
+    <p>Review and manage complaints assigned to your department.</p>
+
+    <!-- Dashboard Statistics -->
+    <div class="stats">
+
+        <div class="card">
+            <h3>Total Assigned</h3>
+            <p id="totalCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Submitted</h3>
+            <p id="submittedCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>In Progress</h3>
+            <p id="inProgressCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>Resolved</h3>
+            <p id="resolvedCount">0</p>
+        </div>
+
+    </div>
+
+    <!-- Assigned Complaints -->
+    <h2>Assigned Complaints</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Complaint ID</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Citizen</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="complaintsTable">
+
+                <tr>
+                    <td colspan="6" class="message">
+                        Loading complaints...
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+    let allComplaints = [];
+
+    // Load complaints assigned to the logged-in Official.
+    async function loadDashboardData() {
+
+        const table = document.getElementById("complaintsTable");
+
+        try {
+
+            const response = await fetch("/api/reports/my-assigned");
+
+            if (response.status === 401) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6">Please login first.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            if (response.status === 403) {
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6">You are not authorized to access this dashboard.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to load assigned complaints.");
+            }
+
+            allComplaints = await response.json();
+
+            // Update dashboard statistics.
+            updateStatistics(allComplaints);
+
+            // Display complaints in the table.
+            displayComplaints(allComplaints);
+
+        } catch (error) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6">Unable to load complaints. Please refresh the page.</td>
+                </tr>
+            `;
+
+            console.error("Dashboard loading error:", error);
+
+        }
+    }
+
+
+    // Calculate dashboard statistics.
+    function updateStatistics(complaints) {
+
+        const total = complaints.length;
+
+        const submitted = complaints.filter(
+            complaint => complaint.status === "SUBMITTED"
+        ).length;
+
+        const inProgress = complaints.filter(
+            complaint => complaint.status === "IN_PROGRESS"
+        ).length;
+
+        const resolved = complaints.filter(
+            complaint => complaint.status === "RESOLVED"
+        ).length;
+
+        document.getElementById("totalCount").textContent = total;
+
+        document.getElementById("submittedCount").textContent = submitted;
+
+        document.getElementById("inProgressCount").textContent = inProgress;
+
+        document.getElementById("resolvedCount").textContent = resolved;
+    }
+
+
+    // Display assigned complaints.
+    function displayComplaints(complaints) {
+
+        const table = document.getElementById("complaintsTable");
+
+        if (complaints.length === 0) {
+
+            table.innerHTML = `
+                <tr>
+                    <td colspan="6">No complaints assigned.</td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        table.innerHTML = "";
+
+        complaints.forEach(complaint => {
+
+            const row = document.createElement("tr");
+
+            const idCell = document.createElement("td");
+            idCell.textContent = complaint.reportId;
+
+            const categoryCell = document.createElement("td");
+            categoryCell.textContent = complaint.issueCategory;
+
+            const priorityCell = document.createElement("td");
+            priorityCell.textContent = complaint.priority;
+
+            const citizenCell = document.createElement("td");
+            citizenCell.textContent = complaint.citizenName || "Not available";
+
+            const statusCell = document.createElement("td");
+            statusCell.textContent = complaint.status;
+
+            const actionCell = document.createElement("td");
+
+            const viewButton = document.createElement("button");
+            viewButton.textContent = "View";
+            viewButton.className = "view-btn";
+
+            viewButton.addEventListener("click", function () {
+                window.location.href =
+                    "/lokvanta/complaint-details/" + complaint.reportId;
+            });
+
+            actionCell.appendChild(viewButton);
+
+            row.appendChild(idCell);
+            row.appendChild(categoryCell);
+            row.appendChild(priorityCell);
+            row.appendChild(citizenCell);
+            row.appendChild(statusCell);
+            row.appendChild(actionCell);
+
+            table.appendChild(row);
+
+        });
+    }
+
+
+    // Load data when the page first opens.
+    document.addEventListener("DOMContentLoaded", loadDashboardData);
+
+    // Reload data when returning to this page through browser history.
+    window.addEventListener("pageshow", function (event) {
+
+        if (event.persisted) {
+            loadDashboardData();
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

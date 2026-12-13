@@ -19,6 +19,8 @@ import com.lokvanta.model.User;
 import com.lokvanta.model.UserType;
 import com.lokvanta.repository.UserRepository;
 
+import java.util.List;
+
 @Service
 public class UserService {
 
@@ -79,46 +81,65 @@ public class UserService {
    
     // 2. CONTRACTOR REGISTRATION
 
-    public User registerContractor(
-            ContractorRegisterRequestDTO request) {
 
-        if (request == null) {
-            throw new IllegalArgumentException(
-                    "Registration request cannot be empty");
-        }
 
-        validateRequired(
-                request.getContractorName(), "Contractor name is required");
-        validateEmail(request.getBusinessEmail());
-        validateRequired(
-                request.getBusinessPhoneNumber(),
-                "Business phone number is required");
-        validatePassword(request.getPassword());
-        validateReEnterPassword(
-                request.getPassword(), request.getReEnterPassword());
-        validateTerms(request.getTermsAccepted());
+	public User registerContractor(
+	        ContractorRegisterRequestDTO request) {
+	
+	    if (request == null) {
+	        throw new IllegalArgumentException(
+	                "Registration request cannot be empty");
+	    }
+	
+	    validateRequired(
+	            request.getContractorName(),
+	            "Contractor name is required");
+	
+	    validateEmail(request.getBusinessEmail());
+	
+	    validateRequired(
+	            request.getBusinessPhoneNumber(),
+	            "Business phone number is required");
+	
+	    validateRequired(
+	            request.getContractorSpecialization(),
+	            "Contractor specialization is required");
+	
+	    validatePassword(request.getPassword());
+	
+	    validateReEnterPassword(
+	            request.getPassword(),
+	            request.getReEnterPassword());
+	
+	    validateTerms(request.getTermsAccepted());
+	
+	    String email = normalizeEmail(request.getBusinessEmail());
+	
+	    if (userRepository.existsByEmail(email)) {
+	        throw new IllegalArgumentException(
+	                "An account with this business email already exists");
+	    }
+	
+	    User user = new User();
+	
+	    user.setName(request.getContractorName().trim());
+	    user.setContractorName(request.getContractorName().trim());
+	    user.setEmail(email);
+	    user.setPhoneNumber(request.getBusinessPhoneNumber().trim());
+	    user.setPassword(passwordEncoder.encode(request.getPassword()));
+	    user.setUserType(UserType.CONTRACTOR);
+	
+	    user.setContractorId(generateContractorId());
+	
+	    // Save contractor specialization
+	    user.setContractorSpecialization(
+	            request.getContractorSpecialization().trim());
+	
+	    user.setTermsAccepted(true);
+	
+	    return userRepository.save(user);
+	}
 
-        String email = normalizeEmail(request.getBusinessEmail());
-
-        if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException(
-                    "An account with this business email already exists");
-        }
-
-        User user = new User();
-
-        user.setName(request.getContractorName().trim());
-        user.setContractorName(request.getContractorName().trim());
-        user.setEmail(email);
-        user.setPhoneNumber(request.getBusinessPhoneNumber().trim());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setUserType(UserType.CONTRACTOR);
-
-        user.setContractorId(generateContractorId());
-        user.setTermsAccepted(true);
-
-        return userRepository.save(user);
-    }
 
 
     // 3. OFFICIAL REGISTRATION
@@ -241,9 +262,36 @@ public class UserService {
 
         return response;
     }
+    
 
+ // 6.Get all registered Officials
+    public List<UserProfileResponseDTO> getAllOfficials() {
 
-    // 6. VALIDATION HELPER METHODS
+        // Fetch only OFFICIAL users from the database.
+        List<User> officials =
+                userRepository.findAllByUserType(UserType.OFFICIAL);
+
+        // Convert User entities into response DTOs.
+        return officials.stream()
+                .map(user -> {
+
+                    UserProfileResponseDTO response =
+                            new UserProfileResponseDTO();
+
+                    response.setId(user.getId());
+                    response.setName(user.getName());
+                    response.setEmail(user.getEmail());
+                    response.setUserType(user.getUserType());
+                    response.setDepartment(user.getDepartment());
+                    response.setEmployeeId(user.getEmployeeId());
+
+                    return response;
+                })
+                .toList();
+    }
+
+    
+    // 7. VALIDATION HELPER METHODS
 
     private void validateRequired(String value, String message) {
         if (value == null || value.trim().isEmpty()) {

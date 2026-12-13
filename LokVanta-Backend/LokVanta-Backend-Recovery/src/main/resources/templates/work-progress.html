@@ -1,0 +1,554 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Progress - LokVanta</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f3f6fb;
+            color: #1e293b;
+            padding: 35px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #173e60;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 25px;
+            padding: 10px 18px;
+            background: #3478f6;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .complaint-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .card-header h2 {
+            color: #173e60;
+            font-size: 20px;
+        }
+
+        .details {
+            line-height: 1.8;
+            margin-bottom: 18px;
+            color: #475569;
+        }
+
+        .details strong {
+            color: #1e293b;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            background: #eaf1fb;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .form-section {
+            border-top: 1px solid #e2e8f0;
+            padding-top: 20px;
+            margin-top: 15px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 110px;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            resize: vertical;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #3478f6;
+        }
+
+        button {
+            border: none;
+            padding: 11px 18px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 0 8px 8px 0;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .start-btn {
+            background: #2563eb;
+            color: white;
+        }
+
+        .update-btn {
+            background: #475569;
+            color: white;
+        }
+
+        .submit-btn {
+            background: #16a34a;
+            color: white;
+        }
+
+        .message {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .official-remarks {
+            background: #f8fafc;
+            border-left: 4px solid #64748b;
+            padding: 12px;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        .success-message {
+            color: #15803d;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        .error-message {
+            color: #dc2626;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .complaint-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="/lokvanta/home" class="back-button">
+        Back to Home
+    </a>
+
+    <h1>Work Progress</h1>
+
+    <p class="subtitle">
+        Manage your assigned complaints and submit completed work for official verification.
+    </p>
+
+    <div id="complaintsContainer">
+        <div class="message">Loading assigned complaints...</div>
+    </div>
+
+</div>
+
+<script>
+
+    async function loadComplaints() {
+
+        const container =
+            document.getElementById("complaintsContainer");
+
+        try {
+
+            const response = await fetch(
+                "/api/reports/contractor/my-assigned"
+            );
+
+            if (response.status === 401) {
+                window.location.href = "/lokvanta/login";
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error("Unable to load assigned complaints");
+            }
+
+            const complaints = await response.json();
+
+            container.innerHTML = "";
+
+            if (complaints.length === 0) {
+
+                container.innerHTML = `
+                    <div class="message">
+                        No complaints assigned to you yet.
+                    </div>
+                `;
+
+                return;
+            }
+
+            complaints.forEach(complaint => {
+
+                container.appendChild(
+                    createComplaintCard(complaint)
+                );
+
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            container.innerHTML = `
+                <div class="message">
+                    Unable to load complaints. Please refresh the page.
+                </div>
+            `;
+        }
+    }
+
+
+    function createComplaintCard(complaint) {
+
+        const card = document.createElement("div");
+        card.className = "complaint-card";
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+
+        const title = document.createElement("h2");
+        title.textContent =
+            "Complaint #" + complaint.reportId +
+            " - " + (complaint.issueCategory || "Unknown Category");
+
+        const complaintStatus = document.createElement("span");
+        complaintStatus.className = "status";
+        complaintStatus.textContent =
+            complaint.status || "SUBMITTED";
+
+        header.appendChild(title);
+        header.appendChild(complaintStatus);
+
+        const details = document.createElement("div");
+        details.className = "details";
+
+        const priority = document.createElement("p");
+        priority.textContent =
+            "Priority: " + (complaint.priority || "-");
+
+        const citizen = document.createElement("p");
+        citizen.textContent =
+            "Citizen: " + (complaint.citizenName || "-");
+
+        const location = document.createElement("p");
+        location.textContent =
+            "Location: " +
+            (complaint.areaLocality || "") +
+            (complaint.city ? ", " + complaint.city : "");
+
+        const description = document.createElement("p");
+        description.textContent =
+            "Complaint Description: " +
+            (complaint.description || "-");
+
+        const workStatus = document.createElement("p");
+        workStatus.textContent =
+            "Work Status: " +
+            (complaint.workStatus || "NOT_STARTED");
+
+        const verificationStatus = document.createElement("p");
+        verificationStatus.textContent =
+            "Verification: " +
+            (complaint.verificationStatus || "PENDING");
+
+        details.appendChild(priority);
+        details.appendChild(citizen);
+        details.appendChild(location);
+        details.appendChild(description);
+        details.appendChild(workStatus);
+        details.appendChild(verificationStatus);
+
+        const remarks = document.createElement("div");
+        remarks.className = "official-remarks";
+
+        remarks.textContent =
+            "Official Remarks: " +
+            (complaint.verificationRemarks || "No remarks yet.");
+
+        const formSection = document.createElement("div");
+        formSection.className = "form-section";
+
+        const workDescriptionLabel = document.createElement("label");
+        workDescriptionLabel.textContent = "Work Progress Description";
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder =
+            "Describe the work started or completed...";
+        textarea.value = complaint.workDescription || "";
+
+        const message = document.createElement("p");
+
+        const buttons = document.createElement("div");
+
+        const workStatusValue =
+            complaint.workStatus || "NOT_STARTED";
+
+        const verificationValue =
+            complaint.verificationStatus || "PENDING";
+
+        if (verificationValue === "APPROVED") {
+
+            message.className = "success-message";
+            message.textContent =
+                "This work has been approved by the Official.";
+
+            textarea.disabled = true;
+
+        } else if (
+            workStatusValue === "SUBMITTED_FOR_VERIFICATION"
+        ) {
+
+            message.className = "pending";
+            message.textContent =
+                "Your work has been submitted. Waiting for official verification.";
+
+            textarea.disabled = true;
+
+        } else {
+
+            if (verificationValue === "REJECTED") {
+                message.className = "error-message";
+                message.textContent =
+                    "Your previous submission was rejected. Read the official remarks and update your work.";
+            }
+
+            const startButton = document.createElement("button");
+            startButton.className = "start-btn";
+            startButton.textContent = "Start Work";
+
+            const updateButton = document.createElement("button");
+            updateButton.className = "update-btn";
+            updateButton.textContent = "Update Progress";
+
+            const submitButton = document.createElement("button");
+            submitButton.className = "submit-btn";
+            submitButton.textContent = "Submit for Verification";
+
+            if (workStatusValue === "NOT_STARTED") {
+                updateButton.style.display = "none";
+                submitButton.style.display = "none";
+            } else {
+                startButton.style.display = "none";
+            }
+
+            startButton.addEventListener("click", () => {
+                updateWork(
+                    complaint.reportId,
+                    "IN_PROGRESS",
+                    textarea,
+                    message,
+                    startButton
+                );
+            });
+
+            updateButton.addEventListener("click", () => {
+                updateWork(
+                    complaint.reportId,
+                    "IN_PROGRESS",
+                    textarea,
+                    message,
+                    updateButton
+                );
+            });
+
+            submitButton.addEventListener("click", () => {
+
+                if (!confirm(
+                    "Are you sure you want to submit this work for official verification?"
+                )) {
+                    return;
+                }
+
+                updateWork(
+                    complaint.reportId,
+                    "SUBMITTED_FOR_VERIFICATION",
+                    textarea,
+                    message,
+                    submitButton
+                );
+
+            });
+
+            buttons.appendChild(startButton);
+            buttons.appendChild(updateButton);
+            buttons.appendChild(submitButton);
+        }
+
+        formSection.appendChild(workDescriptionLabel);
+        formSection.appendChild(textarea);
+        formSection.appendChild(message);
+        formSection.appendChild(buttons);
+
+        card.appendChild(header);
+        card.appendChild(details);
+
+        if (complaint.workDescription) {
+            const previousWork = document.createElement("p");
+            previousWork.textContent =
+                "Latest Work Description: " +
+                complaint.workDescription;
+            details.appendChild(previousWork);
+        }
+
+        card.appendChild(remarks);
+        card.appendChild(formSection);
+
+        return card;
+    }
+
+
+    async function updateWork(
+        reportId,
+        workStatus,
+        textarea,
+        message,
+        button
+    ) {
+
+        const workDescription = textarea.value.trim();
+
+        if (!workDescription) {
+            message.className = "error-message";
+            message.textContent =
+                "Please enter a work description before continuing.";
+            textarea.focus();
+            return;
+        }
+
+        button.disabled = true;
+        message.className = "";
+        message.textContent = "Updating work progress...";
+
+        try {
+
+            const response = await fetch(
+                `/api/reports/${reportId}/contractor/work-progress`,
+                {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        workStatus: workStatus,
+                        workDescription: workDescription
+                    })
+                }
+            );
+
+            if (response.status === 401 || response.status === 403) {
+                window.location.href = "/lokvanta/login";
+                return;
+            }
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Unable to update work progress"
+                );
+            }
+
+            alert(result.message || "Work progress updated successfully.");
+
+            await loadComplaints();
+
+        } catch (error) {
+
+            console.error(error);
+
+            message.className = "error-message";
+            message.textContent = error.message;
+
+            button.disabled = false;
+        }
+    }
+
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        loadComplaints
+    );
+
+</script>
+
+</body>
+</html>

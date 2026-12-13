@@ -1,0 +1,493 @@
+	<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Issue</title>
+    <link rel="stylesheet" href="/report-issue.css">
+</head>
+<body>
+
+<div class="container">
+
+ <!-- Sidebar -->
+<div class="sidebar">
+
+    <ul class="menu">
+
+        <li>
+            <a href="/lokvanta/home">← Back to Home</a>
+        </li>
+
+        <li class="active">
+            <a href="/lokvanta/report-issue">📢 Report Issue</a>
+        </li>
+
+        <li>
+    		<a href="/lokvanta/my-complaints">📋 My Complaints</a>
+		</li>
+
+        <li>
+    		<a href="/lokvanta/analytics">📊 Analytics</a>
+		</li>
+
+    </ul>
+
+</div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <div class="page-card">
+
+            <h1>Report a Public Issue</h1>
+            <p class="subtitle">
+                Help your local authorities understand and resolve the problem.
+            </p>
+
+            <!-- A. Issue Details -->
+            <div class="section">
+
+                <h2>A. Issue Details</h2>
+
+               
+				<label for="issueCategory">Issue Category *</label>
+				
+				<select id="issueCategory" required>
+				    <option value="">Select Issue Category</option>
+				    <option value="Roads & Pothole">Roads & Pothole</option>
+				    <option value="Garbage & Waste Management">Garbage & Waste Management</option>
+				    <option value="Water Leakage">Water Leakage</option>
+				    <option value="Street Light & Electricity">Street Light & Electricity</option>
+				    <option value="Public Property Damage">Public Property Damage</option>
+				    <option value="Drainage & Sewage">Drainage & Sewage</option>
+				    <option value="Other">Other</option>
+				</select>
+				
+				<!-- This field appears only when Other is selected -->
+				<div id="otherCategoryContainer" style="display: none;">
+				
+				    <label for="otherCategory">Specify Issue Category *</label>
+				
+				    <input
+				        type="text"
+				        id="otherCategory"
+				        placeholder="Please describe your issue category"
+				    >
+				
+				</div>
+
+
+                <label>Issue Description *</label>
+                <textarea id="description" rows="5"
+			    placeholder="Describe what happened, how severe it is, and how it affects the public..."
+			    required></textarea>
+                <p class="hint">
+                    Example: A large pothole near the bus stop is causing traffic congestion and making it unsafe for two-wheelers.
+                </p>
+
+                <label>Priority (Citizen Assessment)</label>
+
+                <div class="radio-group">
+
+                    <label class="radio-item">
+                        <input type="radio" name="priority" value="LOW">
+                        Low — Minor inconvenience
+                    </label>
+
+                    <label class="radio-item">
+                        <input type="radio" name="priority" value="MEDIUM" checked>
+                        Medium — Needs attention
+                    </label>
+
+                    <label class="radio-item">
+                        <input type="radio" name="priority" value="HIGH">
+                        High — Serious public safety concern
+                    </label>
+
+                </div>
+
+            </div>
+
+            
+	<!-- B. Exact Issue Address -->
+	
+			<div class="section">
+			
+			    <h2>B. Exact Issue Address</h2>
+			
+			    <p class="address-text">
+			        Enter where the problem occurred, not necessarily your home address.
+			    </p>
+			
+			    <label>House / Building / Plot Number</label>
+			    <input type="text"
+			        id="houseBuilding"
+			        placeholder="e.g. Plot No. 12, Building name">
+			
+			    <label>Street / Road Name *</label>
+			    <input type="text"
+			        id="streetRoad"
+			        placeholder="e.g. Main Road, Road No. 3"
+			        required>
+			
+			    <label>Area / Colony / Locality *</label>
+			    <input type="text"
+			        id="areaLocality"
+			        placeholder="e.g. Raja Colony, Naidupet"
+			        required>
+			
+			    <label>Nearby Landmark</label>
+			    <input type="text"
+			        id="landmark"
+			        placeholder="e.g. Opposite the government school">
+			
+			    <div class="row">
+			
+			        <div class="col">
+			            <label>City / Town *</label>
+			            <input type="text"
+			                id="city"
+			                placeholder="Naidupet"
+			                required>
+			        </div>
+			
+			        <div class="col">
+			            <label>State *</label>
+			            <input type="text"
+			                id="state"
+			                placeholder="Andhra Pradesh"
+			                required>
+			        </div>
+			
+			    </div>
+			
+			    <label>PIN Code *</label>
+			    <input type="text"
+			        id="pinCode"
+			        placeholder="6-digit PIN Code"
+			        maxlength="6"
+			        pattern="[0-9]{6}"
+			        required>
+			
+			</div>
+
+
+            <!-- C. Official -->
+            <div class="section">
+			    <h2>C. Assign to an Official</h2>
+			
+			    <label for="officialSelect">Select Official *</label>
+			
+			    <select id="officialSelect" required>
+			        <option value="">Loading officials...</option>
+			    </select>
+			
+			    <label>Department</label>
+			    <input type="text" id="officialDepartment" readonly>
+			
+			    <label>Official Government Email *</label>
+			    <input type="email" id="officialEmail" readonly>
+			
+			    <p class="note">
+			        Select a registered official. Their department and email
+			        will be displayed automatically.
+			    </p>
+			</div>
+
+            <!-- D. Evidence -->
+            <div class="section">
+
+                <h2>D. Evidence of the Issue</h2>
+
+                <label>Upload Photos or Videos</label>
+
+                <div class="upload-box">
+
+                    <div class="upload-icon">📷</div>
+
+                    <h3>Attach Photos or Videos of the Issue</h3>
+
+                    <p>
+                        Photos help identify the problem; a short video can show its severity.
+                    </p>
+
+                    <input type="file" id="reportEvidence" accept=".jpg,.jpeg,.png,.mp4" multiple>
+						<p>You can attach up to three JPEG, PNG, or MP4 files, 5 MB each.</p>
+
+                </div>
+
+            </div>
+
+            <!-- Submit Button -->
+            <button type="button" class="submit-btn" id="submitComplaintBtn">
+    			Submit Complaint
+			</button>
+
+        </div>
+
+    </div>
+
+</div>
+
+	
+
+<script>
+    // Run the code after the HTML page has loaded.
+    document.addEventListener("DOMContentLoaded", function () {
+
+        // 1. LOAD REGISTERED OFFICIALS
+
+        const officialSelect = document.getElementById("officialSelect");
+        const officialDepartment = document.getElementById("officialDepartment");
+        const officialEmail = document.getElementById("officialEmail");
+
+        // Request the Officials list from Spring Boot.
+        fetch("/api/users/officials")
+            .then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Unable to load Officials");
+                }
+
+                return response.json();
+            })
+            .then(officials => {
+
+                officialSelect.innerHTML =
+                    '<option value="">Select an Official</option>';
+
+                officials.forEach(official => {
+
+                    const option = document.createElement("option");
+
+                    option.value = official.id;
+                    option.textContent =
+                        official.name + " - " + official.department;
+
+                    // Store Official details in the option.
+                    option.dataset.name = official.name;
+                    option.dataset.email = official.email;
+                    option.dataset.department = official.department;
+
+                    officialSelect.appendChild(option);
+                });
+
+                if (officials.length === 0) {
+                    officialSelect.innerHTML =
+                        '<option value="">No Officials registered</option>';
+                }
+            })
+            .catch(error => {
+
+                console.error("Error:", error);
+
+                officialSelect.innerHTML =
+                    '<option value="">Could not load Officials</option>';
+            });
+
+        // Display details when an Official is selected.
+        officialSelect.addEventListener("change", function () {
+
+            const selectedOption =
+                officialSelect.options[officialSelect.selectedIndex];
+
+            officialDepartment.value =
+                selectedOption.dataset.department || "";
+
+            officialEmail.value =
+                selectedOption.dataset.email || "";
+        });
+
+
+        
+        // 2. OTHER ISSUE CATEGORY FUNCTIONALITY
+        
+        const issueCategory = document.getElementById("issueCategory");
+
+        const otherCategoryContainer =
+            document.getElementById("otherCategoryContainer");
+
+        const otherCategory =
+            document.getElementById("otherCategory");
+
+        // Check whenever the Citizen changes the category.
+        issueCategory.addEventListener("change", function () {
+
+            if (issueCategory.value === "Other") {
+
+                // Display the additional input field.
+                otherCategoryContainer.style.display = "block";
+
+                // Make the additional field compulsory.
+                otherCategory.required = true;
+
+            } else {
+
+                // Hide the additional input field.
+                otherCategoryContainer.style.display = "none";
+
+                // Remove the compulsory requirement.
+                otherCategory.required = false;
+
+                // Clear previously entered text.
+                otherCategory.value = "";
+            }
+        });
+        
+        // 3. SUBMIT COMPLAINT TO SPRING BOOT
+
+        const submitButton =
+            document.getElementById("submitComplaintBtn");
+
+        submitButton.addEventListener("click", function () {
+
+            // Get the selected Official.
+            const selectedOfficial =
+                officialSelect.options[officialSelect.selectedIndex];
+
+            // Get the selected priority.
+            const selectedPriority =
+                document.querySelector('input[name="priority"]:checked');
+
+            // Prepare complaint information.
+            const complaintData = {
+
+                issueCategory: issueCategory.value,
+
+                otherCategory: otherCategory.value,
+
+                description:
+                    document.getElementById("description").value,
+
+                priority: selectedPriority
+                    ? selectedPriority.value
+                    : "",
+
+                houseBuilding:
+                    document.getElementById("houseBuilding").value,
+
+                streetRoad:
+                    document.getElementById("streetRoad").value,
+
+                areaLocality:
+                    document.getElementById("areaLocality").value,
+
+                landmark:
+                    document.getElementById("landmark").value,
+
+                city:
+                    document.getElementById("city").value,
+
+                state:
+                    document.getElementById("state").value,
+
+                pinCode:
+                    document.getElementById("pinCode").value,
+
+                officialEmail:
+                    selectedOfficial.dataset.email || ""
+            };
+
+            
+            // Check required information before submission.
+			if (!complaintData.issueCategory ||
+			    !complaintData.description.trim() ||
+			    !complaintData.priority ||
+			    !complaintData.streetRoad.trim() ||
+			    !complaintData.areaLocality.trim() ||
+			    !complaintData.city.trim() ||
+			    !complaintData.state.trim() ||
+			    !complaintData.pinCode.trim() ||
+			    !complaintData.officialEmail) {
+			
+			    alert("Please fill in all required fields.");
+			    return;
+			}
+			
+			// Check whether the PIN Code contains exactly 6 digits.
+			if (!/^[0-9]{6}$/.test(complaintData.pinCode.trim())) {
+			    alert("Please enter a valid 6-digit PIN Code.");
+			    return;
+			}
+			
+			// Check the custom category when Other is selected.
+			if (complaintData.issueCategory === "Other" &&
+			    !complaintData.otherCategory.trim()) {
+			
+			    alert("Please specify your issue category.");
+			    return;
+			}
+			
+			const files = Array.from(document.getElementById("reportEvidence").files);
+
+			if (files.length > 3 || files.some(file => file.size > 5 * 1024 * 1024)) {
+			    alert("Attach up to three files of 5 MB each.");
+			    return;
+			}
+
+			const formData = new FormData();
+
+			formData.append("report", new Blob([JSON.stringify(complaintData)], {
+			    type: "application/json"
+			}));
+
+			files.forEach(file => formData.append("evidence", file));
+
+            // Prevent multiple submissions.
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+
+            // Send complaint details to Spring Boot.
+           fetch("/api/reports", {
+    			method: "POST",
+    			body: formData
+			})
+
+            .then(async response => {
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                    	result.message || result.error || "Complaint submission failed"
+                    );
+                }
+
+                return result;
+            })
+
+            .then(result => {
+
+                alert(
+                    "Complaint submitted successfully!\n" +
+                    "Complaint ID: " + result.reportId +
+                    "\nStatus: " + result.status
+                );
+
+                // Clear the form after successful submission.
+                location.reload();
+            })
+
+            .catch(error => {
+
+                console.error("Submission error:", error);
+
+                alert(error.message);
+            })
+
+            .finally(() => {
+
+                submitButton.disabled = false;
+                submitButton.textContent = "Submit Complaint";
+            });
+
+        });
+
+
+    });
+</script>
+
+	
+</body>
+</html>

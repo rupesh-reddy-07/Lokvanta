@@ -4,10 +4,10 @@ package com.lokvanta.model;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.Table;
 
 @Entity
@@ -39,11 +39,17 @@ public class User {
 
     private Boolean termsAccepted;
 
+    // Contractor details
     private String contractorName;
 
     @Column(unique = true, length = 30)
     private String contractorId;
 
+    // Contractor specialization
+    @Column(name = "contractor_specialization")
+    private String contractorSpecialization;
+
+    // Official details
     private String department;
     private String employeeId;
 
@@ -144,6 +150,14 @@ public class User {
 
     public void setContractorId(String contractorId) {
         this.contractorId = contractorId;
+    }
+
+    public String getContractorSpecialization() {
+        return contractorSpecialization;
+    }
+
+    public void setContractorSpecialization(String contractorSpecialization) {
+        this.contractorSpecialization = contractorSpecialization;
     }
 
     public String getDepartment() {

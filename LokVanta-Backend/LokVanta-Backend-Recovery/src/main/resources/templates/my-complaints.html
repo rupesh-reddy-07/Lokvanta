@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints - LokVanta</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f2f8f7;
+            color: #222;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #add8e6;
+            flex-shrink: 0;
+        }
+
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar li a {
+            display: block;
+            padding: 22px 20px;
+            color: #17364b;
+            text-decoration: none;
+        }
+
+        .sidebar li.active a {
+            background: #397cf0;
+            color: white;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .page-card {
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            min-height: 80vh;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #687582;
+        }
+
+        .complaint-card {
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 22px;
+            margin-top: 20px;
+        }
+
+        .complaint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status {
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #fff0cc;
+            color: #805500;
+            font-weight: bold;
+        }
+
+        .details {
+            color: #555;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .priority {
+            font-weight: bold;
+        }
+
+        .details summary {
+            color: #17364b;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .details a {
+            color: #235ab5;
+        }
+
+        #message {
+            margin-top: 25px;
+            color: #555;
+        }
+
+        #message:empty {
+            display: none;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .sidebar li a {
+                padding: 14px;
+            }
+
+            .main-content {
+                padding: 12px;
+            }
+
+            .page-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="sidebar" aria-label="Citizen navigation">
+            <ul>
+                <li><a href="/lokvanta/home">← Back to Home</a></li>
+                <li><a href="/lokvanta/report-issue">📢 Report Issue</a></li>
+                <li class="active">
+                    <a href="/lokvanta/my-complaints" aria-current="page">📋 My Complaints</a>
+                </li>
+                <li><a href="/lokvanta/analytics">📊 Analytics</a></li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <div class="page-card">
+                <h1>My Complaints</h1>
+                <p class="subtitle">View and track the complaints you have submitted.</p>
+                <div id="message" role="status">Loading your complaints...</div>
+                <div id="complaintsContainer"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/report-evidence.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function () {
+            const message = document.getElementById("message");
+            const container = document.getElementById("complaintsContainer");
+
+            try {
+                const response = await fetch("/api/reports/my-complaints", {
+                    cache: "no-store"
+                });
+
+                if (response.status === 401) {
+                    throw new Error("Your session has expired. Please log in again.");
+                }
+
+                if (!response.ok) {
+                    throw new Error("Unable to load your complaints.");
+                }
+
+                const complaints = await response.json();
+
+                if (complaints.length === 0) {
+                    message.textContent = "You have not submitted any complaints yet.";
+                    return;
+                }
+
+                message.textContent = "";
+
+                for (const complaint of complaints) {
+                    const card = document.createElement("article");
+                    card.className = "complaint-card";
+
+                    const heading = document.createElement("div");
+                    heading.className = "complaint-header";
+
+                    const title = document.createElement("h3");
+                    title.textContent =
+                        "Complaint #" + complaint.reportId + " - " + complaint.issueCategory;
+
+                    const status = document.createElement("span");
+                    status.className = "status";
+                    status.textContent = complaint.status;
+
+                    heading.append(title, status);
+
+                    const details = document.createElement("div");
+                    details.className = "details";
+
+                    const description = document.createElement("p");
+                    description.textContent = "Description: " + complaint.description;
+
+                    const address = [
+                        complaint.houseBuilding,
+                        complaint.streetRoad,
+                        complaint.areaLocality,
+                        complaint.city,
+                        complaint.state,
+                        complaint.pinCode
+                    ].filter(Boolean).join(", ");
+
+                    const location = document.createElement("p");
+                    location.textContent = "Location: " + (address || "Not provided");
+
+                    const priority = document.createElement("p");
+                    priority.className = "priority";
+                    priority.textContent = "Priority: " + complaint.priority;
+
+                    const date = document.createElement("p");
+                    date.textContent = "Submitted: "
+                        + new Date(complaint.createdAt).toLocaleString();
+
+                    details.append(description, location, priority, date);
+
+                    if (complaint.contractorId != null) {
+                        const contractor = document.createElement("p");
+                        contractor.textContent = "Assigned Contractor: "
+                            + (complaint.contractorName || "Contractor #" + complaint.contractorId);
+
+                        const workStatus = document.createElement("p");
+                        workStatus.textContent = "Work Status: "
+                            + (complaint.workStatus || "NOT_STARTED").replaceAll("_", " ");
+
+                        const verification = document.createElement("p");
+                        verification.textContent = "Official Verification: "
+                            + (complaint.verificationStatus || "PENDING").replaceAll("_", " ");
+
+                        details.append(contractor, workStatus, verification);
+                    }
+
+                    details.appendChild(createEvidencePanel(complaint.reportId));
+
+                    card.append(heading, details);
+                    container.appendChild(card);
+                }
+            } catch (error) {
+                message.textContent = error.message;
+            }
+        });
+    </script>
+</body>
+</html>

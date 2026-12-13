@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assigned Complaints - LokVanta</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #183b56;
+        }
+
+        .description {
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        select, input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+        }
+
+        input {
+            flex: 1;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf1fa;
+        }
+
+        .view-btn {
+            background: #3979ed;
+            color: white;
+            border: none;
+            padding: 9px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Assigned Complaints</h1>
+
+    <p class="description">
+        Review citizen complaints assigned to your department.
+    </p>
+
+    <div class="filters">
+
+        <input type="text"
+               id="searchInput"
+               placeholder="Search by complaint ID or category">
+
+        <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="RESOLVED">Resolved</option>
+        </select>
+
+        <select id="priorityFilter">
+            <option value="">All Priorities</option>
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+        </select>
+
+    </div>
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Complaint ID</th>
+                    <th>Category</th>
+                    <th>Priority</th>
+                    <th>Citizen</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="complaintsTable">
+                <tr>
+                    <td colspan="6">Loading complaints...</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+	<script>
+	
+	let allComplaints = [];
+	
+	// Load complaints assigned to the logged-in Official.
+	async function loadComplaints() {
+	
+	    const table = document.getElementById("complaintsTable");
+	
+	    try {
+	
+	        const response = await fetch("/api/reports/my-assigned");
+	
+	        if (response.status === 401) {
+	            table.innerHTML =
+	                '<tr><td colspan="6">Please login first.</td></tr>';
+	            return;
+	        }
+	
+	        if (!response.ok) {
+	            throw new Error("Unable to load complaints.");
+	        }
+	
+	        allComplaints = await response.json();
+	
+	        displayComplaints(allComplaints);
+	
+	    } catch (error) {
+	
+	        table.innerHTML =
+	            '<tr><td colspan="6">Unable to load complaints.</td></tr>';
+	
+	        console.error(error);
+	    }
+	}
+	
+	
+	// Display complaints in the table.
+	function displayComplaints(complaints) {
+	
+	    const table = document.getElementById("complaintsTable");
+	
+	    if (complaints.length === 0) {
+	        table.innerHTML =
+	            '<tr><td colspan="6">No complaints assigned.</td></tr>';
+	
+	        return;
+	    }
+	
+	    table.innerHTML = "";
+	
+	    complaints.forEach(complaint => {
+	
+	        const row = document.createElement("tr");
+	
+	        row.innerHTML = `
+	            <td>${complaint.reportId}</td>
+	            <td>${complaint.issueCategory}</td>
+	            <td>${complaint.priority}</td>
+	            <td>${complaint.citizenName || "Not available"}</td>
+	            <td>${complaint.status}</td>
+	            <td>
+	                <button class="view-btn"
+	                    onclick="viewComplaint(${complaint.reportId})">
+	                    View
+	                </button>
+	            </td>
+	        `;
+	
+	        table.appendChild(row);
+	    });
+	}
+	
+	
+	// Search and filter complaints.
+	function filterComplaints() {
+	
+	    const search =
+	        document.getElementById("searchInput").value.toLowerCase();
+	
+	    const status =
+	        document.getElementById("statusFilter").value;
+	
+	    const priority =
+	        document.getElementById("priorityFilter").value;
+	
+	    const filtered = allComplaints.filter(complaint => {
+	
+	        const matchesSearch =
+	            String(complaint.reportId).includes(search) ||
+	            complaint.issueCategory.toLowerCase().includes(search);
+	
+	        const matchesStatus =
+	            status === "" || complaint.status === status;
+	
+	        const matchesPriority =
+	            priority === "" || complaint.priority === priority;
+	
+	        return matchesSearch && matchesStatus && matchesPriority;
+	    });
+	
+	    displayComplaints(filtered);
+	}
+	
+	
+	// Temporary action until we build the complaint details page.
+	
+		function viewComplaint(reportId) {
+		    window.location.href = "/lokvanta/complaint-details/" + reportId;
+		}
+
+	
+	
+	// Listen for search and filter changes.
+	document.getElementById("searchInput")
+	    .addEventListener("input", filterComplaints);
+	
+	document.getElementById("statusFilter")
+	    .addEventListener("change", filterComplaints);
+	
+	document.getElementById("priorityFilter")
+	    .addEventListener("change", filterComplaints);
+	
+	
+	// Load complaints when the page opens.
+	window.addEventListener("pageshow", loadComplaints);
+	
+	</script>
+
+</body>
+</html>

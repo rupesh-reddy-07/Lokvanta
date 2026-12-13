@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile - LokVanta</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .profile-card {
+            max-width: 600px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #26364a;
+        }
+
+        .user-type {
+            text-align: center;
+            color: #2878c8;
+            margin-bottom: 25px;
+        }
+
+        .detail {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail strong {
+            display: inline-block;
+            width: 150px;
+        }
+
+        .logout-button {
+            display: block;
+            width: 100%;
+            margin-top: 25px;
+            padding: 12px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .logout-button:hover {
+            background: #b02a37;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="profile-card">
+
+    <h1>My Profile</h1>
+
+    <!-- Display the user's account type -->
+    <p class="user-type"
+       th:text="${profile.userType}">
+        User Type
+    </p>
+
+    <!-- Common details -->
+    <div class="detail">
+        <strong>Name:</strong>
+        <span th:text="${profile.name}"></span>
+    </div>
+
+    <div class="detail">
+        <strong>Email:</strong>
+        <span th:text="${profile.email}"></span>
+    </div>
+
+    <div class="detail">
+        <strong>Phone Number:</strong>
+        <span th:text="${profile.phoneNumber ?: 'Not provided'}"></span>
+    </div>
+
+
+    <!-- Citizen details -->
+    <div th:if="${profile.userType.name() == 'CITIZEN'}">
+
+        <h3>Citizen Details</h3>
+
+        <div class="detail">
+            <strong>City:</strong>
+            <span th:text="${profile.city ?: 'Not provided'}"></span>
+        </div>
+
+        <div class="detail">
+            <strong>State:</strong>
+            <span th:text="${profile.state ?: 'Not provided'}"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Address:</strong>
+            <span th:text="${profile.address ?: 'Not provided'}"></span>
+        </div>
+
+    </div>
+
+
+    <!-- Contractor details -->
+    <div th:if="${profile.userType.name() == 'CONTRACTOR'}">
+
+        <h3>Contractor Details</h3>
+
+        <div class="detail">
+            <strong>Business Name:</strong>
+            <span th:text="${profile.contractorName}"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Contractor ID:</strong>
+            <span th:text="${profile.contractorId}"></span>
+        </div>
+
+    </div>
+
+
+    <!-- Official details -->
+    <div th:if="${profile.userType.name() == 'OFFICIAL'}">
+
+        <h3>Official Details</h3>
+
+        <div class="detail">
+            <strong>Department:</strong>
+            <span th:text="${profile.department}"></span>
+        </div>
+
+        <div class="detail">
+            <strong>Employee ID:</strong>
+            <span th:text="${profile.employeeId}"></span>
+        </div>
+
+    </div>
+
+
+    <!-- Logout -->
+    <button class="logout-button" onclick="logout()">
+        Logout
+    </button>
+
+</div>
+
+
+<script>
+
+    // Logout the currently logged-in user
+    async function logout() {
+
+        try {
+
+            const response = await fetch("/api/auth/logout", {
+                method: "POST"
+            });
+
+            if (response.ok) {
+                window.location.href = "/lokvanta/login";
+            } else {
+                alert("Unable to logout. Please try again.");
+            }
+
+        } catch (error) {
+            alert("Server connection failed.");
+            console.error(error);
+        }
+    }
+
+</script>
+
+</body>
+</html>

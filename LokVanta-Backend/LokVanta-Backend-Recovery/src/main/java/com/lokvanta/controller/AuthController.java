@@ -3,6 +3,7 @@ package com.lokvanta.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,9 +14,12 @@ import com.lokvanta.dto.CitizenRegisterRequestDTO;
 import com.lokvanta.dto.ContractorRegisterRequestDTO;
 import com.lokvanta.dto.LoginRequestDTO;
 import com.lokvanta.dto.OfficialRegisterRequestDTO;
+import com.lokvanta.dto.UserProfileResponseDTO;
 import com.lokvanta.model.User;
 import com.lokvanta.model.UserType;
 import com.lokvanta.service.UserService;
+
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -73,13 +77,49 @@ public class AuthController {
     // POST /api/auth/login
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(
-            @RequestBody LoginRequestDTO request) {
+            @RequestBody LoginRequestDTO request,
+            HttpSession session) {
 
+        // Verify email and password
         AuthResponseDTO response = userService.login(request);
+
+        // Store logged-in user's information in the session
+        session.setAttribute("userId", response.getId());
+        session.setAttribute("userType", response.getUserType());
 
         return ResponseEntity.ok(response);
     }
+    
+    //LogOut
+    @PostMapping("/logout")
+    public ResponseEntity<String> logout(HttpSession session) {
 
+        // Destroy the current user's session
+        session.invalidate();
+
+        return ResponseEntity.ok("Logged out successfully");
+    }
+
+    
+    @GetMapping("/profile")
+    public ResponseEntity<?> getProfile(HttpSession session) {
+
+        // Check whether the user is logged in
+        Long userId = (Long) session.getAttribute("userId");
+
+        if (userId == null) {
+            return ResponseEntity.status(401)
+                    .body("Please login first");
+        }
+
+        // Retrieve the user's profile from the database
+        UserProfileResponseDTO profile =
+                userService.getUserProfile(userId);
+
+        return ResponseEntity.ok(profile);
+    }
+    
+    
     // Build response without exposing the password
     private AuthResponseDTO buildAuthResponse(
             User user, String message) {
